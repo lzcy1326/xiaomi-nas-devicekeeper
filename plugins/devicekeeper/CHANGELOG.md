@@ -13,6 +13,9 @@
   `v1.0`; version source is a single `VERSION` file copied into the image and
   also returned by `/api/v1/health` and the HTTP `Server` header.
 - `deploy/install-nas.sh` derives the default image tag from `VERSION`.
+- Serve `app.js` and `styles.css` with `Cache-Control: no-store` and add a
+  `?v=1.0.3` query in `index.html`, so an updated shell is never paired with a
+  stale script cached by the desktop WebView.
 
 ## 1.0.2 - 2026-10-31
 

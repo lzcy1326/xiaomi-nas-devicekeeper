@@ -78,6 +78,13 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b'id="app-version"', body)
         self.assertNotIn("设备管家 v1.0".encode("utf-8"), body)
+        self.assertIn(b"app.js?v=", body)
+
+    def test_ui_assets_are_never_cached(self) -> None:
+        for path in ("/", "/app.js", "/styles.css"):
+            status, headers, _ = self.request("GET", path)
+            self.assertEqual(status, 200, path)
+            self.assertEqual(headers["cache-control"], "no-store", path)
 
     def test_history_parameter_validation(self) -> None:
         status, _, body = self.request("GET", "/api/v1/history?metric=nope&range=24h")

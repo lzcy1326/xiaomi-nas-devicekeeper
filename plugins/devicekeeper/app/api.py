@@ -277,7 +277,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
         self.send_header("Last-Modified", self.date_time_string(stat.st_mtime))
-        cache = "no-store" if filename == "index.html" else "public, max-age=3600"
+        # HTML/JS/CSS change with every release; never let the desktop WebView
+        # or plugincenter proxy serve a stale shell against a newer index.html.
+        cache = "no-store" if filename in {"index.html", "app.js", "styles.css"} else "public, max-age=3600"
         self._security_headers(cache)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
