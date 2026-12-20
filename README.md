@@ -36,6 +36,7 @@ sudo DEVICEKEEPER_UID=<mi-uid> ./deploy/install-nas.sh
 ├── .github/workflows/        CI
 ├── docs/
 │   └── nas/                  NAS 通用文档
+├── ops/                      宿主机运维脚本（固件升级检查、升级后恢复）
 └── plugins/
     ├── README.md             插件目录约定
     └── devicekeeper/         设备管家完整插件
@@ -53,7 +54,9 @@ sudo DEVICEKEEPER_UID=<mi-uid> ./deploy/install-nas.sh
 ## NAS 通用文档
 
 - [小米 NAS 插件开发规范](docs/nas/plugin-development-spec.md)
+- [固件升级与 root 恢复实录（1.0.9.462 → 1.0.10.499）](docs/nas/firmware-upgrade-and-root-recovery.md)
 - [插件目录约定](plugins/README.md)
+- [宿主运维脚本](ops/README.md)：`minas-upgrade-check.sh`（升级前只读检查）、`minas-post-upgrade.sh`（升级后拉起自定义 unit）
 
 ## 开发
 
