@@ -89,10 +89,11 @@ sudo DEVICEKEEPER_UID=<mi-uid> ./deploy/install-nas.sh
 安装脚本会：
 
 1. 安装并启动 15 秒宿主探针 timer。
-2. 在 NAS 本地构建 `local/devicekeeper:1.0.2`。
+2. 在 NAS 本地构建 `local/devicekeeper:1.0.3`。
 3. 启动只读容器，并只发布到 `127.0.0.1:9365`。
 4. 备份 `/data/plugin/u<mi-uid>.list` 后追加 `devicekeeper`。
 5. 创建 Web 目录、源码目录和图标链接。
+6. 安装并启用 `devicekeeper-keepalive.path` 监听 `/data/plugin/u<mi-uid>.list`，当系统 `plugincenter update`（每 12 小时）或 `upgrade --auto`（每日凌晨）覆盖列表时自动幂等补回 `devicekeeper` 条目。
 
 `DEVICEKEEPER_UID` 必须显式提供，仓库不再内置任何个人 UID。
 
@@ -100,6 +101,7 @@ sudo DEVICEKEEPER_UID=<mi-uid> ./deploy/install-nas.sh
 
 ```sh
 systemctl is-active devicekeeper-host-probe.timer
+systemctl is-active devicekeeper-keepalive.path
 /data/docker/docker ps --filter name=devicekeeper
 curl -fsS http://127.0.0.1:9365/api/v1/health
 curl -fsS http://127.0.0.1:9365/api/v1/snapshot
@@ -122,7 +124,7 @@ https://<NAS>:443/plugin/<mi-uid>/devicekeeper/index.html
 | --- | --- | --- |
 | `DEVICEKEEPER_UID` | 无，必填 | 安装到哪个米家用户目录 |
 | `DEVICEKEEPER_ROOT` | `/data/plugins/devicekeeper` | 插件源码目录 |
-| `DEVICEKEEPER_IMAGE` | `local/devicekeeper:1.0.2` | 本地镜像名 |
+| `DEVICEKEEPER_IMAGE` | `local/devicekeeper:1.0.3` | 本地镜像名 |
 | `DEVICEKEEPER_ALPINE_IMAGE` | `docker.1ms.run/library/alpine:3.20` | 构建基础镜像 |
 | `DOCKER_BIN` | `/data/docker/docker` | Docker CLI 路径 |
 

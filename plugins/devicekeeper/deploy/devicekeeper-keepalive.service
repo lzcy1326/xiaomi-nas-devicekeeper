@@ -1,0 +1,15 @@
+[Unit]
+Description=Ensure devicekeeper remains registered in Xiaomi NAS plugin list
+After=local-fs.target
+StartLimitIntervalSec=30
+StartLimitBurst=10
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 __DEVICEKEEPER_ROOT__/deploy/register-plugin.py --root __DEVICEKEEPER_ROOT__ --uid __DEVICEKEEPER_UID__ --ensure --no-backup
+TimeoutStartSec=15
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

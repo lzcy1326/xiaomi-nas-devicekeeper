@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3 - 2026-12-20
+
+- Added idempotent `--ensure` and `--no-backup` modes to
+  `deploy/register-plugin.py` with retry handling for concurrent rewrites.
+- Added `devicekeeper-keepalive.path` and `devicekeeper-keepalive.service` to
+  watch `/data/plugin/u<uid>.list` and automatically restore `devicekeeper`
+  after periodic `plugincenter update` / `upgrade --auto` runs.
+- Updated `deploy/install-nas.sh` to install and enable the keepalive units.
+- Added unit tests for plugin registration and keepalive recovery.
+
 ## 1.0.2 - 2026-10-31
 
 - Keep the desktop sidebar inside the plugin modal by using a contained grid

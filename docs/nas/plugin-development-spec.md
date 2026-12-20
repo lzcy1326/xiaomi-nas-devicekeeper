@@ -662,7 +662,7 @@ esac
 
 - 官方 plugincenter 安装通道存在 RSA 验签，不能直接用自研包绕过。
 - 本规范描述的是手动部署路径，适合开发和自用，不应被理解为绕过官方安全机制。
-- `plugincenter update` 在某些实测中不会覆盖手动注册条目，但云端策略可能变化，升级前要重新检查。
+- 实测中 `/etc/cron/root` 的 `plugincenter update`（每 12 小时）与 `plugincenter upgrade --auto`（每日凌晨 02:25）会重写 `/data/plugin/u<uid>.list`，导致不在官方商店列表中的自研插件条目被覆盖移除；建议搭配 `systemd.path`（`PathChanged=/data/plugin/u<uid>.list`）配合幂等补写脚本实现保活。
 
 ### 11.4 固件升级
 

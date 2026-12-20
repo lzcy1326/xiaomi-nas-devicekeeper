@@ -3,15 +3,18 @@ set -eu
 
 ROOT="${DEVICEKEEPER_ROOT:-/data/plugins/devicekeeper}"
 DOCKER="${DOCKER_BIN:-/data/docker/docker}"
-IMAGE="${DEVICEKEEPER_IMAGE:-local/devicekeeper:1.0.2}"
+IMAGE="${DEVICEKEEPER_IMAGE:-local/devicekeeper:1.0.3}"
 ALPINE_IMAGE="${DEVICEKEEPER_ALPINE_IMAGE:-docker.1ms.run/library/alpine:3.20}"
 UID_VALUE="${DEVICEKEEPER_UID:-}"
 STATE="$ROOT/state"
 
-[ -n "$UID_VALUE" ] || {
-    echo "DEVICEKEEPER_UID is required" >&2
-    exit 1
-}
+UID_VALUE="${UID_VALUE#u}"
+case "$UID_VALUE" in
+    ""|*[!0-9]*)
+        echo "DEVICEKEEPER_UID must be a numeric Mi UID" >&2
+        exit 1
+        ;;
+esac
 [ "$(id -u)" = "0" ] || {
     echo "install-nas.sh must run as root" >&2
     exit 1
@@ -33,6 +36,16 @@ chmod 0644 "$ROOT/INFO" "$ROOT/ui/index.html" "$ROOT/ui/styles.css" "$ROOT/ui/ap
 
 install -m 0644 "$ROOT/deploy/devicekeeper-host-probe.service" /etc/systemd/system/devicekeeper-host-probe.service
 install -m 0644 "$ROOT/deploy/devicekeeper-host-probe.timer" /etc/systemd/system/devicekeeper-host-probe.timer
+sed \
+    -e "s#__DEVICEKEEPER_UID__#$UID_VALUE#g" \
+    -e "s#__DEVICEKEEPER_ROOT__#$ROOT#g" \
+    "$ROOT/deploy/devicekeeper-keepalive.service" > /etc/systemd/system/devicekeeper-keepalive.service
+sed \
+    -e "s#__DEVICEKEEPER_UID__#$UID_VALUE#g" \
+    -e "s#__DEVICEKEEPER_ROOT__#$ROOT#g" \
+    "$ROOT/deploy/devicekeeper-keepalive.path" > /etc/systemd/system/devicekeeper-keepalive.path
+chmod 0644 /etc/systemd/system/devicekeeper-keepalive.service /etc/systemd/system/devicekeeper-keepalive.path
+
 systemctl daemon-reload
 systemctl enable --now devicekeeper-host-probe.timer
 systemctl start devicekeeper-host-probe.service
@@ -87,4 +100,6 @@ curl -fsS --max-time 3 http://127.0.0.1:9365/api/v1/health
 echo
 
 /usr/bin/python3 "$ROOT/deploy/register-plugin.py" --root "$ROOT" --uid "$UID_VALUE"
+systemctl enable --now devicekeeper-keepalive.path
+systemctl enable devicekeeper-keepalive.service
 echo "devicekeeper deployed"

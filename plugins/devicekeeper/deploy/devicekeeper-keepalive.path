@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Xiaomi NAS plugin list for devicekeeper registration changes
+
+[Path]
+PathChanged=/data/plugin/u__DEVICEKEEPER_UID__.list
+Unit=devicekeeper-keepalive.service
+
+[Install]
+WantedBy=multi-user.target
