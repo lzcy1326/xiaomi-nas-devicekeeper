@@ -21,6 +21,17 @@ DB_PATH = STATE_DIR / "history.sqlite3"
 STATIC_DIR = Path(
     os.environ.get("STATIC_DIR", str(Path(__file__).resolve().parent.parent / "ui"))
 )
+VERSION_PATH = Path(__file__).resolve().parent.parent / "VERSION"
+
+
+def _read_version() -> str:
+    try:
+        return VERSION_PATH.read_text(encoding="utf-8").strip() or "unknown"
+    except OSError:
+        return "unknown"
+
+
+APP_VERSION = _read_version()
 
 HISTORY_METRICS = {
     "cpu.busy_pct",
@@ -212,7 +223,7 @@ class DevicekeeperHTTPServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "devicekeeper/1.0"
+    server_version = f"devicekeeper/{APP_VERSION}"
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args) -> None:
@@ -303,7 +314,7 @@ class Handler(BaseHTTPRequestHandler):
                         "snapshot_age_seconds": round(age, 2) if age is not None else None,
                         "collector_state": (snapshot or {}).get("collection", {}).get("state"),
                         "generated_at": (snapshot or {}).get("generated_at"),
-                        "version": "1.0.0",
+                        "version": APP_VERSION,
                     },
                 )
                 return

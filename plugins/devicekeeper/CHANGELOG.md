@@ -9,6 +9,10 @@
   after periodic `plugincenter update` / `upgrade --auto` runs.
 - Updated `deploy/install-nas.sh` to install and enable the keepalive units.
 - Added unit tests for plugin registration and keepalive recovery.
+- Sidebar footer version now reads `/api/v1/health` instead of a hard-coded
+  `v1.0`; version source is a single `VERSION` file copied into the image and
+  also returned by `/api/v1/health` and the HTTP `Server` header.
+- `deploy/install-nas.sh` derives the default image tag from `VERSION`.
 
 ## 1.0.2 - 2026-10-31
 

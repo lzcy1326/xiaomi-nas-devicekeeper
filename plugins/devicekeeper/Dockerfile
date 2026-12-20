@@ -18,6 +18,7 @@ RUN sed -i 's#https://dl-cdn.alpinelinux.org/alpine#https://mirrors.aliyun.com/a
 WORKDIR /app
 COPY --chown=10001:10001 app /app/app
 COPY --chown=10001:10001 ui /app/ui
+COPY --chown=10001:10001 VERSION /app/VERSION
 
 USER 10001:10001
 EXPOSE 9365

@@ -959,6 +959,14 @@
     loadHistory();
   }
 
+  async function loadVersion() {
+    try {
+      const response = await fetch(apiUrl('health'), { cache: 'no-store' });
+      const health = await response.json();
+      if (health?.version) setText('#app-version', `设备管家 v${health.version}`);
+    } catch (_) { /* keep fallback label */ }
+  }
+
   function bindEvents() {
     $$('[data-page]').forEach((button) => button.addEventListener('click', () => go(button.dataset.page)));
     $$('[data-go]').forEach((button) => button.addEventListener('click', () => go(button.dataset.go)));
@@ -1022,5 +1030,6 @@
   }
 
   bindEvents();
+  loadVersion();
   loadSnapshot();
 })();

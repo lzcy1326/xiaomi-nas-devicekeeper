@@ -3,10 +3,11 @@ set -eu
 
 ROOT="${DEVICEKEEPER_ROOT:-/data/plugins/devicekeeper}"
 DOCKER="${DOCKER_BIN:-/data/docker/docker}"
-IMAGE="${DEVICEKEEPER_IMAGE:-local/devicekeeper:1.0.3}"
 ALPINE_IMAGE="${DEVICEKEEPER_ALPINE_IMAGE:-docker.1ms.run/library/alpine:3.20}"
 UID_VALUE="${DEVICEKEEPER_UID:-}"
 STATE="$ROOT/state"
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION" 2>/dev/null || true)"
+IMAGE="${DEVICEKEEPER_IMAGE:-local/devicekeeper:${VERSION:-1.0.3}}"
 
 UID_VALUE="${UID_VALUE#u}"
 case "$UID_VALUE" in
@@ -32,7 +33,7 @@ mkdir -p "$STATE" "$ROOT/src"
 chown 10001:10001 "$STATE"
 chmod 0770 "$STATE"
 chmod 0755 "$ROOT/scripts/control" "$ROOT/deploy/host-probe.py" "$ROOT/deploy/register-plugin.py" "$ROOT/ui/devicekeeper.cgi"
-chmod 0644 "$ROOT/INFO" "$ROOT/ui/index.html" "$ROOT/ui/styles.css" "$ROOT/ui/app.js" "$ROOT/ui/icon.png" "$ROOT/ui/config"
+chmod 0644 "$ROOT/INFO" "$ROOT/VERSION" "$ROOT/ui/index.html" "$ROOT/ui/styles.css" "$ROOT/ui/app.js" "$ROOT/ui/icon.png" "$ROOT/ui/config"
 
 install -m 0644 "$ROOT/deploy/devicekeeper-host-probe.service" /etc/systemd/system/devicekeeper-host-probe.service
 install -m 0644 "$ROOT/deploy/devicekeeper-host-probe.timer" /etc/systemd/system/devicekeeper-host-probe.timer

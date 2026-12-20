@@ -65,6 +65,20 @@ class ApiTest(unittest.TestCase):
         status, _, _ = self.request("GET", "/../INFO")
         self.assertEqual(status, 404)
 
+    def test_health_reports_version_file(self) -> None:
+        version_file = Path(api.__file__).resolve().parent.parent / "VERSION"
+        expected = version_file.read_text(encoding="utf-8").strip()
+        _, _, body = self.request("GET", "/api/v1/health")
+        self.assertEqual(json.loads(body)["version"], expected)
+        self.assertEqual(api.APP_VERSION, expected)
+        self.assertEqual(api.Handler.server_version, f"devicekeeper/{expected}")
+
+    def test_index_footer_version_placeholder(self) -> None:
+        status, _, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn(b'id="app-version"', body)
+        self.assertNotIn("设备管家 v1.0".encode("utf-8"), body)
+
     def test_history_parameter_validation(self) -> None:
         status, _, body = self.request("GET", "/api/v1/history?metric=nope&range=24h")
         self.assertEqual(status, 400)
